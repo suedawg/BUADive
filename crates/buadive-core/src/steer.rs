@@ -438,7 +438,7 @@ pub fn pointing_question(request: &str) -> bool {
     // Dictating a question into another app must not turn the dictation
     // into a request to inspect whatever the user happens to be pointing at.
     let mut words = normalized.as_str();
-    while let Some(rest) = ["yo ", "hey dive ", "hey ", "dive ", "ok ", "okay ", "so ",
+    while let Some(rest) = ["yo ", "hey dive ", "ok yksi ", "okay yksi ", "hey yksi ", "hey ", "dive ", "yksi ", "uksi ", "ooksi ", "iksi ", "uksee ", "yksee ", "ok ", "okay ", "so ",
         "can you ", "could you ", "please ", "tell me ", "show me ", "actually "]
         .iter().find_map(|prefix| words.strip_prefix(prefix))
     {

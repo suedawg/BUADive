@@ -799,25 +799,114 @@ pub fn classify_dormant_wake(transcript: &str, wake_word: &str) -> DormantWakeDe
     }
 }
 
+const YKSI_SINGLE_TOKENS: &[&str] = &[
+    "yksi", "üksi", "uksi", "ooksi", "yuksi", "yooksi", "yksee", "uksee", "ooksee", "yuksee",
+    "yooksee", "yxi", "uxi", "ooxi", "ixi", "iksi", "eeksi", "iksee", "eeksee", "yuxi", "oksi",
+    "uxie", "ixie", "iksie", "oksie", "eksie", "yxie", "yksey", "uksey", "ooksey", "yiksee",
+    "yiksi", "ykse", "ukse",
+];
+
+fn is_yksi_split_pair(first: &str, second: &str) -> bool {
+    matches!(first, "uk" | "yk" | "ook" | "ik" | "eek" | "yuk" | "uke" | "yook" | "ux" | "yx")
+        && matches!(second, "see" | "sea" | "si" | "c")
+}
+
+/// Grammar-guarded standby wake matcher for "Ok Yksi" (Finnish /ˈyksi/, "ÜK-see")
+/// and unambiguous phonetic ASR spellings. Requires an explicit greeting at token 0.
+fn ok_yksi(transcript: &str) -> Option<String> {
+    let clean = transcript.trim().replace('’', "'");
+    if clean.is_empty() {
+        return None;
+    }
+    let orig_tokens: Vec<&str> = clean.split_whitespace().collect();
+    if orig_tokens.len() < 2 {
+        return None;
+    }
+    let low_tokens: Vec<String> = orig_tokens.iter().map(|t| t.to_lowercase()).collect();
+    let trim_tok = |s: &str| s.trim_matches([',', '.', '!', '?', ':', ';', '"', '\'']);
+
+    let t0 = trim_tok(&low_tokens[0]);
+    let start_idx = if matches!(t0, "ok" | "okay" | "o.k" | "hey" | "hej") {
+        1usize
+    } else if t0 == "o" && orig_tokens.len() >= 3 && trim_tok(&low_tokens[1]) == "k" {
+        2usize
+    } else {
+        return None;
+    };
+
+    let cand_raw = low_tokens.get(start_idx)?;
+    let cand = trim_tok(cand_raw);
+    let (end_idx, last_raw) = if YKSI_SINGLE_TOKENS.contains(&cand) {
+        (start_idx + 1, cand_raw.as_str())
+    } else if let Some(next_raw) = low_tokens.get(start_idx + 1) {
+        if is_yksi_split_pair(cand, trim_tok(next_raw)) {
+            (start_idx + 2, next_raw.as_str())
+        } else {
+            return None;
+        }
+    } else {
+        return None;
+    };
+
+    if end_idx >= low_tokens.len() {
+        return Some(String::new());
+    }
+
+    let next_tok = trim_tok(&low_tokens[end_idx]);
+    if last_raw.ends_with("'s")
+        || matches!(
+            next_tok,
+            "is" | "was" | "has" | "repo" | "project" | "app" | "branch" | "code" | "version"
+                | "build"
+        )
+    {
+        return None;
+    }
+
+    let cmd = orig_tokens[end_idx..]
+        .join(" ")
+        .trim_start_matches([',', ':', '-', ' '])
+        .trim()
+        .to_string();
+    Some(cmd)
+}
+
 /// Standby requires an explicit greeting. Never wake on a bare product name.
 pub(crate) fn hey_dive(transcript: &str) -> Option<String> {
     let first = transcript.split_whitespace().next()?.trim_matches([',', '.', '!', '?']);
-    if !first.eq_ignore_ascii_case("hey") {
-        return None;
+    if first.eq_ignore_ascii_case("hey") {
+        match classify_dormant_wake(transcript, "dive") {
+            DormantWakeDecision::None => {}
+            DormantWakeDecision::AmbiguousBare => return Some(String::new()),
+            DormantWakeDecision::Direct { command } => return Some(command),
+        }
     }
-    match classify_dormant_wake(transcript, "dive") {
-        DormantWakeDecision::None => None,
-        DormantWakeDecision::AmbiguousBare => Some(String::new()),
-        DormantWakeDecision::Direct { command } => Some(command),
-    }
+    ok_yksi(transcript)
 }
 
 #[test]
 fn standby_requires_address_and_preserves_the_request() {
     assert_eq!(hey_dive("Hey, Dive!"), Some(String::new()));
     assert_eq!(hey_dive("Hey Dive, explain GitHub."), Some("explain GitHub.".into()));
-    for aside in ["Dive", "Hey diver!", "say Hey Dive", "Hey Dive is open", "Cancel"] {
-        assert_eq!(hey_dive(aside), None);
+    assert_eq!(hey_dive("Ok Yksi."), Some(String::new()));
+    assert_eq!(hey_dive("Okay, Yksi!"), Some(String::new()));
+    assert_eq!(hey_dive("O.K. Yksi, explain GitHub."), Some("explain GitHub.".into()));
+    assert_eq!(hey_dive("Ok uksi, open YouTube."), Some("open YouTube.".into()));
+    assert_eq!(hey_dive("Okay ook see, scroll down."), Some("scroll down.".into()));
+    assert_eq!(hey_dive("Hey Yksi, what does this mean?"), Some("what does this mean?".into()));
+    for aside in [
+        "Dive",
+        "Hey diver!",
+        "say Hey Dive",
+        "Hey Dive is open",
+        "Cancel",
+        "Yksi",
+        "Okay, I see.",
+        "Ok Yksi is open",
+        "say Ok Yksi",
+        "Okay, yucky",
+    ] {
+        assert_eq!(hey_dive(aside), None, "unexpected wake for {aside:?}");
     }
 }
 

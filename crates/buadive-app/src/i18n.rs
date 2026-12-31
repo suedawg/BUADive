@@ -596,8 +596,8 @@ pub fn voice_model_pack_desc(lang: UiLanguage, model: &str, quant: &str) -> Stri
 
 pub fn home_wake_tip(lang: UiLanguage, shortcut: &str) -> String {
     match lang {
-        UiLanguage::English => format!("Say “Hey Dive” or press {shortcut} to speak"),
-        UiLanguage::ChineseSimplified => format!("说「Hey Dive」或按 {shortcut} 开始说话"),
+        UiLanguage::English => format!("Say “Ok Yksi” or press {shortcut} to speak"),
+        UiLanguage::ChineseSimplified => format!("说「Ok Yksi」或按 {shortcut} 开始说话"),
     }
 }
 
@@ -1079,9 +1079,9 @@ fn zh_cn(en: &'static str) -> &'static str {
         "Point at a control and ask “What does this mean?” Its position and accessible label help the model answer." => {
             "指向屏幕控件并提问「这是什么意思？」时，将附带光标位置与控件无障碍标签帮助模型回答。"
         }
-        "Wake with “Hey Dive”" => "使用「Hey Dive」语音唤醒",
-        "Keeps the mic and local speech model on in standby. Say “Hey Dive” alone or before a task. Stop returns to standby." => {
-            "在待命状态保持麦克风和本地语音模型就绪，说出「Hey Dive」或直接带任务唤醒；停止后回到待命状态。"
+        "Wake with “Ok Yksi” / “Hey Dive”" => "使用「Ok Yksi」/「Hey Dive」语音唤醒",
+        "Keeps the mic and local speech model on in standby. Say “Ok Yksi” or “Hey Dive” alone or before a task. Stop returns to standby." => {
+            "在待命状态保持麦克风和本地语音模型就绪，说出「Ok Yksi」或「Hey Dive」或直接带任务唤醒；停止后回到待命状态。"
         }
         "Speak actions and replies" => "语音播报操作与回复",
         "Announces app launches and navigation, and reads replies in your Mac’s system voice." => {

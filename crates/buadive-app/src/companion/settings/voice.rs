@@ -213,8 +213,8 @@ pub(super) fn voice_settings(s: &CompanionState, k: &Kit, stack: bool, overlays:
                 k,
             ))
             .child(toggle_row(
-                tr(lang, "Wake with “Hey Dive”"),
-                tr(lang, "Keeps the mic and local speech model on in standby. Say “Hey Dive” alone or before a task. Stop returns to standby."),
+                tr(lang, "Wake with “Ok Yksi” / “Hey Dive”"),
+                tr(lang, "Keeps the mic and local speech model on in standby. Say “Ok Yksi” or “Hey Dive” alone or before a task. Stop returns to standby."),
                 s.cfg_snapshot.voice.wake_on_hey_dive,
                 "sw-wake",
                 |s: &mut CompanionState| {

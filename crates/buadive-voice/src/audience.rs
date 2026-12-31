@@ -206,7 +206,14 @@ fn payload(clean: &str) -> Option<&str> {
     {
         rest = tail;
     }
-    ["skydive", "sky dive", "bua dive", "buadive", "dive"]
+    [
+        "skydive", "sky dive", "bua dive", "buadive", "dive", "yksi", "üksi", "uksi", "ooksi",
+        "yuksi", "yooksi", "yksee", "uksee", "ooksee", "yuksee", "yooksee", "yxi", "uxi",
+        "ooxi", "ixi", "iksi", "eeksi", "iksee", "eeksee", "yuxi", "oksi", "uxie", "ixie",
+        "iksie", "oksie", "eksie", "yxie", "yksey", "uksey", "ooksey", "yiksee", "yiksi",
+        "ykse", "ukse", "uk see", "yk see", "ook see", "ik see", "eek see", "yuk see",
+        "uke see", "yook see",
+    ]
         .iter()
         .find_map(|name| {
             let tail = rest.strip_prefix(name)?;
@@ -519,5 +526,8 @@ mod tests {
         assert!(!can_steer_early("Hey Sky Dive, stop", true));
         assert!(!can_steer_early("Open the first link", false));
         assert!(can_steer_early("Hey Skydive, open Firefox", false));
+        assert!(addressed("Ok Yksi!"));
+        assert!(can_steer_early("Ok Yksi, open Firefox", false));
+        assert!(can_steer_early("Okay uksi, open Firefox", false));
     }
 }
