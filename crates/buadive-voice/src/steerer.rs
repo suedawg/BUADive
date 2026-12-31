@@ -823,7 +823,9 @@ fn ok_yksi(transcript: &str) -> Option<String> {
         return None;
     }
     let low_tokens: Vec<String> = orig_tokens.iter().map(|t| t.to_lowercase()).collect();
-    let trim_tok = |s: &str| s.trim_matches([',', '.', '!', '?', ':', ';', '"', '\'']);
+    fn trim_tok(s: &str) -> &str {
+        s.trim_matches([',', '.', '!', '?', ':', ';', '"', '\''])
+    }
 
     let t0 = trim_tok(&low_tokens[0]);
     let start_idx = if matches!(t0, "ok" | "okay" | "o.k" | "hey" | "hej") {
